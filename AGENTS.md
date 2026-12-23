@@ -1,0 +1,67 @@
+# AGENTS.md — Hướng dẫn & Định hướng Dự án VieCorASR
+
+Tài liệu này là kim chỉ nam cho mọi AI Agent / LLM khi làm việc với repository **VieCorASR**. Vui lòng đọc kỹ để đi đúng kiến trúc, tiêu chuẩn kỹ thuật và lộ trình đã chốt, tránh tạo hướng phát triển khác gây nhiễu hoặc phá vỡ cấu trúc dự án.
+
+---
+
+## 1. Định vị & Phạm vi Dự án
+- **Tên dự án:** `VieCorASR` (Vietnamese Correction for ASR)
+- **Bài toán cốt lõi:** Hậu xử lý sửa lỗi nhận dạng giọng nói tiếng Việt (**ASR Post-Correction**) và chuẩn hóa phụ đề video (`.srt`) — khôi phục dấu thanh, sửa lỗi từ đồng âm (`d/gi/r`, `l/n`, `ch/tr`, `s/x`, hỏi/ngã), khôi phục viết hoa và dấu câu trong khi **bảo toàn 100% mốc thời gian (timestamps)**.
+- **Định hướng:** Dự án AI/NLP thực chiến, có thể mở rộng từ chuẩn hóa phụ đề `.srt` sang các bài toán xử lý văn bản đầu ra ASR khác (biên bản họp, tổng đài, ghi chú giọng nói).
+
+---
+
+## 2. Kiến trúc & Tech Stack Hiện tại
+- **Core Model:** Sequence-to-Sequence Transformer — `BARTpho` (kế thừa và fine-tune từ `bmd1905/vietnamese-correction-v2`).
+- **Baselines đối chứng:**
+  1. `Identity` (giữ nguyên đầu ra ASR).
+  2. `Rule-based & SymSpell Dictionary`.
+- **Serving & Utils:** `FastAPI` (`api/`), xử lý `.srt` (`src/srt_utils/`), đánh giá đa chiều (`src/evaluation/`: `WER`, `CER`, `BLEU`, `Exact Match`, `Edit-F1`, `ROUGE-L`).
+- **Cấu trúc thư mục chuẩn (không tự ý xáo trộn):**
+  - `api/`: FastAPI server (`/api/v1/correct-text`, `/correct-batch`, `/correct-srt-string`, `/correct-srt-file`).
+  - `src/data_processing/`: Sinh nhiễu (`noise_generator.py` với hồ sơ `whisper_like`, `asr_hard`), xây dựng corpus (`corpus_builder.py`), loader (`dataset_loader.py`), script tái lập Gold Test.
+  - `src/models/`: Huấn luyện (`train_seq2seq.py`) và suy luận (`inference.py`).
+  - `src/evaluation/`: Benchmark và so sánh giữa các lần chạy (`run_benchmark.py`, `compare_runs.py`).
+  - `src/srt_utils/`: Parser và Re-composer cho `.srt`.
+  - `data/gold_test/`: Bộ kiểm thử chuẩn đa chiều (`gd1_basic`, `gd2_real_asr`, `control`).
+  - `notebooks/`: Notebook huấn luyện trên Colab (Lần 1 → Lần 5).
+  - `reports/`: Báo cáo kết quả benchmark.
+  - `tests/`: Unit tests (`pytest`).
+  - `local_docs/`: Thư mục **chỉ lưu ở local** (đã gitignore) chứa báo cáo, slide, đề cương và ghi chú nội bộ.
+
+---
+
+## 3. Lộ trình Phát triển Đã Chốt
+
+### Giai đoạn 1 (GD1 — Đã hoàn thiện nền tảng)
+- Huấn luyện và tinh chỉnh Seq2Seq (`BARTpho`) trên câu đơn (bộ dữ liệu 100k câu chuẩn hóa, 0% data leakage, có 10% mẫu sạch đối chứng).
+- Đánh giá trên bộ Gold Test đa chiều (857 mẫu) và hoàn thiện FastAPI + SRT pipeline cơ bản.
+
+### Giai đoạn 2 (GD2 — Trọng tâm mở rộng tiếp theo)
+1. **Dữ liệu "tật thật" của Whisper (Real ASR Error Pairs):**
+   - Chạy Whisper qua các bộ dataset giọng nói tiếng Việt có transcript chuẩn (`VIVOS`, `Common Voice Vietnamese`, `VietBud500`) để thu thập cặp `(Whisper Output, Ground Truth)` và fine-tune tiếp.
+2. **Context-aware SRT Correction:**
+   - Giải quyết bài toán phụ đề bị ngắt câu nửa chừng giữa các block timestamps bằng cách gom cửa sổ ngữ cảnh (sliding window 2–3 block liền kề) khi sửa, sau đó ánh xạ lại chính xác từng mốc thời gian gốc.
+3. **Dual-Engine (Tùy chọn mở rộng):**
+   - **Fast Mode:** Model `VieCorASR` (BARTpho fine-tuned) chạy nhanh, nhẹ, offline/local.
+   - **Pro Mode (tùy chọn):** Kết hợp LLM (API hoặc Qwen/Llama local) cho văn bản chuyên ngành/khó hoặc làm mốc benchmark so sánh WER/CER vs. độ trễ/chi phí.
+
+---
+
+## 4. Quy tắc Bất di Bất dịch (Guardrails cho AI Agent)
+Khi chỉnh sửa code, dữ liệu hoặc đề xuất giải pháp, **BẮT BUỘC** tuân thủ:
+1. **Bảo toàn Timestamps `.srt`:** Không bao giờ làm thay đổi, lệch hoặc mất mốc thời gian của file phụ đề gốc.
+2. **Chống Data Leakage:** Không chia tập `train`/`val` theo vị trí dòng đơn thuần; phải khử trùng lặp và chia theo hash nội dung.
+3. **Chống Over-Correction:** Luôn duy trì tỷ lệ mẫu sạch đối chứng (`clean -> clean`, ~10%) trong dữ liệu train và luôn kiểm tra trên tập `control` khi benchmark.
+4. **Không tự ý đổi Stack / Cấu trúc:** Không thay thế `FastAPI`/`PyTorch`/`BARTpho` sang framework khác hoặc tái cấu trúc thư mục khi chưa được người dùng yêu cầu rõ ràng.
+5. **Không đẩy tài liệu nội bộ lên Git:** Mọi báo cáo môn học, slide, ghi chú handoff chỉ đặt trong `local_docs/`.
+6. **Không thêm `Co-authored-by` của bot/AI** vào git commit message.
+7. **Kiểm chứng trước khi kết luận:** Sau khi sửa code trong `src/` hoặc `api/`, chạy `python -m pytest tests/` để đảm bảo không vỡ chức năng cũ.
+
+---
+
+## 5. Tài liệu & Repo Open-Source Tham khảo Chuẩn
+- `bmd1905/vietnamese-correction`: Model nền BARTpho-syllable cho sửa lỗi tiếng Việt.
+- `nrl-ai/nom-vn`: Tham khảo thiết kế benchmark đánh giá OOD (Out-of-Distribution).
+- `VinAIResearch/BARTpho` & `vietai/ViT5`: Nền tảng Seq2Seq tiếng Việt.
+- `Hyporadise` / `teamtee/LLM-ASR-Error-Correction`: Tham khảo hướng N-best hypotheses & LLM ASR Post-Correction (cho nhánh nghiên cứu/so sánh).
