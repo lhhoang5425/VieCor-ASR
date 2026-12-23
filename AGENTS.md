@@ -18,11 +18,14 @@ Tài liệu này là kim chỉ nam cho mọi AI Agent / LLM khi làm việc vớ
   2. `Rule-based & SymSpell Dictionary`.
 - **Serving & Utils:** `FastAPI` (`api/`), xử lý `.srt` (`src/srt_utils/`), đánh giá đa chiều (`src/evaluation/`: `WER`, `CER`, `BLEU`, `Exact Match`, `Edit-F1`, `ROUGE-L`).
 - **Cấu trúc thư mục chuẩn (không tự ý xáo trộn):**
-  - `api/`: FastAPI server (`/api/v1/correct-text`, `/correct-batch`, `/correct-srt-string`, `/correct-srt-file`).
+  - `api/`: FastAPI server (`/api/v1/correct-text`, `/correct-batch`, `/correct-srt-string`, `/correct-srt-file`, và mở rộng `/transcribe-and-correct` ở GD2).
+  - `src/config/`: Cấu hình tập trung (`profiles.py` định nghĩa 3 gói phần cứng `mini` / `turbo` / `ultra` + `auto_detect_profile()`).
+  - `src/asr/`: *(Tùy chọn cho Mode Audio-to-SRT)* Wrapper gọi `faster-whisper` / `PhoWhisper` theo profile.
   - `src/data_processing/`: Sinh nhiễu (`noise_generator.py` với hồ sơ `whisper_like`, `asr_hard`), xây dựng corpus (`corpus_builder.py`), loader (`dataset_loader.py`), script tái lập Gold Test.
-  - `src/models/`: Huấn luyện (`train_seq2seq.py`) và suy luận (`inference.py`).
+  - `src/models/`: Huấn luyện (`train_seq2seq.py`) và suy luận (`inference.py` hỗ trợ PyTorch FP16 và ONNX/CTranslate2 INT8).
   - `src/evaluation/`: Benchmark và so sánh giữa các lần chạy (`run_benchmark.py`, `compare_runs.py`).
   - `src/srt_utils/`: Parser và Re-composer cho `.srt`.
+  - `requirements.txt` (lõi `VieCor-ASR` nhẹ, không ép cài Whisper) và `requirements-asr.txt` (tùy chọn `faster-whisper` cho Mode Audio-to-SRT).
   - `data/gold_test/`: Bộ kiểm thử chuẩn đa chiều (`gd1_basic`, `gd2_real_asr`, `control`).
   - `notebooks/`: Notebook huấn luyện trên Colab (Lần 1 → Lần 5).
   - `reports/`: Báo cáo kết quả benchmark.
@@ -42,9 +45,12 @@ Tài liệu này là kim chỉ nam cho mọi AI Agent / LLM khi làm việc vớ
    - Chạy Whisper qua các bộ dataset giọng nói tiếng Việt có transcript chuẩn (`VIVOS`, `Common Voice Vietnamese`, `VietBud500`) để thu thập cặp `(Whisper Output, Ground Truth)` và fine-tune tiếp.
 2. **Context-aware SRT Correction:**
    - Giải quyết bài toán phụ đề bị ngắt câu nửa chừng giữa các block timestamps bằng cách gom cửa sổ ngữ cảnh (sliding window 2–3 block liền kề) khi sửa, sau đó ánh xạ lại chính xác từng mốc thời gian gốc.
-3. **Dual-Engine (Tùy chọn mở rộng):**
-   - **Fast Mode:** Model `VieCor-ASR` (BARTpho fine-tuned) chạy nhanh, nhẹ, offline/local.
-   - **Pro Mode (tùy chọn):** Kết hợp LLM (API hoặc Qwen/Llama local) cho văn bản chuyên ngành/khó hoặc làm mốc benchmark so sánh WER/CER vs. độ trễ/chi phí.
+3. **2 Chế độ sử dụng & 3 Gói cấu hình phần cứng (Hardware Profiles):**
+   - **2 Modes:** `Audio-to-SRT` (End-to-End: Audio/Video → Whisper → VieCor-ASR → Clean SRT) và `SRT-Only` (Standalone Corrector cho dev/user khác).
+   - **3 Profiles (`src/config/profiles.py`):**
+     - `mini` (CPU / máy yếu): `whisper-small (int8)` + `VieCor-ASR-INT8` (ONNX / CTranslate2).
+     - `turbo` (GPU phổ thông 4–8GB VRAM — mặc định khuyên dùng): `whisper-large-v3-turbo (int8_float16)` + `VieCor-ASR-FP16`.
+     - `ultra` (GPU mạnh 12GB+ / Server): `whisper-large-v3` (hoặc `PhoWhisper-large`) + `VieCor-ASR-FP16 + Context-aware SRT` (+ tùy chọn LLM Pro Mode / benchmark so sánh WER/CER vs. độ trễ/chi phí).
 
 ---
 

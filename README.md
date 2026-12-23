@@ -19,8 +19,17 @@ Hệ thống phát hiện, sửa lỗi ngữ pháp, chính tả và khôi phục
 Dự án này triển khai kiến trúc Sequence-to-Sequence (Seq2Seq Transformer) như một mô hình khử nhiễu (Denoising Model) để chuẩn hóa văn bản phụ đề mà vẫn bảo toàn chính xác 100% mốc thời gian (timestamps) của tệp `.srt`.
 
 ### Lộ trình 2 giai đoạn của đề tài
-- **Giai đoạn 1 (GD1 - Trọng tâm hiện tại):** Huấn luyện và tinh chỉnh mô hình Seq2Seq trên văn bản câu đơn, xử lý triệt để khôi phục dấu thanh, viết hoa, dấu ngắt câu và sửa lỗi ngữ âm trên bộ dữ liệu 100k câu chuẩn hóa (0% rò rỉ train–val, tích hợp 10% mẫu sạch đối chứng) và đánh giá trên bộ Gold Test v2 (857 mẫu).
-- **Giai đoạn 2 (GD2 - Kế hoạch mở rộng):** Tích hợp nối tiếp ngay sau đầu ra của Whisper ASR để tự động bóc tách và chuẩn hóa tệp phụ đề video thực tế `.srt` bảo toàn mốc thời gian.
+- **Giai đoạn 1 (GD1 - Đã hoàn thiện nền tảng):** Huấn luyện và tinh chỉnh mô hình Seq2Seq trên văn bản câu đơn, xử lý triệt để khôi phục dấu thanh, viết hoa, dấu ngắt câu và sửa lỗi ngữ âm trên bộ dữ liệu 100k câu chuẩn hóa (0% rò rỉ train–val, tích hợp 10% mẫu sạch đối chứng) và đánh giá trên bộ Gold Test v2 (857 mẫu).
+- **Giai đoạn 2 (GD2 - Đang triển khai):**
+  - Fine-tune trên cặp lỗi thực tế của Whisper (`VIVOS`, `Common Voice Vi`, `VietBud500`) + Context-aware SRT Correction (xử lý câu bị ngắt giữa các block timestamps).
+  - Hỗ trợ 2 chế độ dùng: **`Audio-to-SRT`** (End-to-End cho Web App) và **`SRT-Only`** (Standalone Corrector độc lập cho developer tích hợp).
+  - Tối ưu theo 3 gói phần cứng (**Hardware Profiles**):
+
+| Profile | Phần cứng phù hợp | ASR Engine (`faster-whisper`) | Core `VieCor-ASR` |
+| :--- | :--- | :--- | :--- |
+| **`mini`** | CPU / Laptop không GPU (RAM 8GB+) | `whisper-small` (`int8`) | `VieCor-ASR-INT8` (ONNX / CTranslate2) |
+| **`turbo`** *(Khuyên dùng)* | GPU phổ thông 4–8GB VRAM | `whisper-large-v3-turbo` (`int8_float16`) | `VieCor-ASR-FP16` |
+| **`ultra`** | GPU 12GB+ VRAM / Server | `whisper-large-v3` / `PhoWhisper-large` | `VieCor-ASR-FP16` + Context-aware *(+ Pro LLM tùy chọn)* |
 
 ## Kiến trúc hệ thống (Pipeline)
 
