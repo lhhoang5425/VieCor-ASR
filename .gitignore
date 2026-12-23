@@ -90,3 +90,6 @@ export_de_cuong_pdf.py
 
 # Công cụ hỗ trợ lập trình (không thuộc dự án)
 .commandcode/
+
+# Thư mục tổng hợp báo cáo, slide, đề cương và ghi chú nội bộ (chỉ giữ ở local)
+local_docs/

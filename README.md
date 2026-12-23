@@ -5,7 +5,7 @@
 [![HuggingFace](https://img.shields.io/badge/Model-BARTpho%20(bmd1905)-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/bmd1905/vietnamese-correction-v2)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/lhhoang5425/vi-sub-corretion/pulls)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/lhhoang5425/VieCorASR/pulls)
 
 Hệ thống phát hiện, sửa lỗi ngữ pháp, chính tả và khôi phục dấu câu cho phụ đề tiếng Việt từ nhận dạng giọng nói (ASR Post-Correction) sử dụng mô hình Sequence-to-Sequence (`bmd1905/vietnamese-correction-v2`).
 
@@ -57,8 +57,8 @@ Dự án này triển khai kiến trúc Sequence-to-Sequence (Seq2Seq Transforme
 Yêu cầu Python 3.10 trở lên.
 
 ```bash
-git clone https://github.com/lhhoang5425/vi-sub-corretion.git
-cd vi-sub-corretion
+git clone https://github.com/lhhoang5425/VieCorASR.git
+cd VieCorASR
 
 python -m venv .venv
 source .venv/bin/activate  # Trên Windows: .venv\Scripts\activate
@@ -132,7 +132,6 @@ Tài liệu API tương tác tại: `http://localhost:8000/docs`
 │   └── srt_utils/           # Parser và ghép hoàn trả tệp SRT bảo toàn timestamps
 ├── notebooks/               # Jupyter/Colab notebooks huấn luyện (Lần 1 -> Lần 5)
 ├── tests/                   # Bộ kiểm thử đơn vị tự động (pytest)
-├── DE_CUONG_NLP28.md        # Đề cương chi tiết học phần NLP-28
 ├── requirements.txt
 └── README.md
 ```
