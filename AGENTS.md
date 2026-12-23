@@ -1,11 +1,11 @@
-# AGENTS.md — Hướng dẫn & Định hướng Dự án VieCorASR
+# AGENTS.md — Hướng dẫn & Định hướng Dự án VieCor-ASR
 
-Tài liệu này là kim chỉ nam cho mọi AI Agent / LLM khi làm việc với repository **VieCorASR**. Vui lòng đọc kỹ để đi đúng kiến trúc, tiêu chuẩn kỹ thuật và lộ trình đã chốt, tránh tạo hướng phát triển khác gây nhiễu hoặc phá vỡ cấu trúc dự án.
+Tài liệu này là kim chỉ nam cho mọi AI Agent / LLM khi làm việc với repository **VieCor-ASR**. Vui lòng đọc kỹ để đi đúng kiến trúc, tiêu chuẩn kỹ thuật và lộ trình đã chốt, tránh tạo hướng phát triển khác gây nhiễu hoặc phá vỡ cấu trúc dự án.
 
 ---
 
 ## 1. Định vị & Phạm vi Dự án
-- **Tên dự án:** `VieCorASR` (Vietnamese Correction for ASR)
+- **Tên dự án:** `VieCor-ASR` (Vietnamese Correction for ASR)
 - **Bài toán cốt lõi:** Hậu xử lý sửa lỗi nhận dạng giọng nói tiếng Việt (**ASR Post-Correction**) và chuẩn hóa phụ đề video (`.srt`) — khôi phục dấu thanh, sửa lỗi từ đồng âm (`d/gi/r`, `l/n`, `ch/tr`, `s/x`, hỏi/ngã), khôi phục viết hoa và dấu câu trong khi **bảo toàn 100% mốc thời gian (timestamps)**.
 - **Định hướng:** Dự án AI/NLP thực chiến, có thể mở rộng từ chuẩn hóa phụ đề `.srt` sang các bài toán xử lý văn bản đầu ra ASR khác (biên bản họp, tổng đài, ghi chú giọng nói).
 
@@ -43,7 +43,7 @@ Tài liệu này là kim chỉ nam cho mọi AI Agent / LLM khi làm việc vớ
 2. **Context-aware SRT Correction:**
    - Giải quyết bài toán phụ đề bị ngắt câu nửa chừng giữa các block timestamps bằng cách gom cửa sổ ngữ cảnh (sliding window 2–3 block liền kề) khi sửa, sau đó ánh xạ lại chính xác từng mốc thời gian gốc.
 3. **Dual-Engine (Tùy chọn mở rộng):**
-   - **Fast Mode:** Model `VieCorASR` (BARTpho fine-tuned) chạy nhanh, nhẹ, offline/local.
+   - **Fast Mode:** Model `VieCor-ASR` (BARTpho fine-tuned) chạy nhanh, nhẹ, offline/local.
    - **Pro Mode (tùy chọn):** Kết hợp LLM (API hoặc Qwen/Llama local) cho văn bản chuyên ngành/khó hoặc làm mốc benchmark so sánh WER/CER vs. độ trễ/chi phí.
 
 ---

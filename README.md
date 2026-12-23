@@ -1,11 +1,11 @@
-# Vietnamese ASR Post-Correction & Subtitle Normalizer
+# VieCor-ASR — Vietnamese ASR Post-Correction & Subtitle Normalizer
 
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![PyTorch](https://img.shields.io/badge/PyTorch-2.0+-EE4C2C?logo=pytorch&logoColor=white)](https://pytorch.org/)
 [![HuggingFace](https://img.shields.io/badge/Model-BARTpho%20(bmd1905)-FFD21E?logo=huggingface&logoColor=black)](https://huggingface.co/bmd1905/vietnamese-correction-v2)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.110+-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/lhhoang5425/VieCorASR/pulls)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/lhhoang5425/VieCor-ASR/pulls)
 
 Hệ thống phát hiện, sửa lỗi ngữ pháp, chính tả và khôi phục dấu câu cho phụ đề tiếng Việt từ nhận dạng giọng nói (ASR Post-Correction) sử dụng mô hình Sequence-to-Sequence (`bmd1905/vietnamese-correction-v2`).
 
@@ -57,8 +57,8 @@ Dự án này triển khai kiến trúc Sequence-to-Sequence (Seq2Seq Transforme
 Yêu cầu Python 3.10 trở lên.
 
 ```bash
-git clone https://github.com/lhhoang5425/VieCorASR.git
-cd VieCorASR
+git clone https://github.com/lhhoang5425/VieCor-ASR.git
+cd VieCor-ASR
 
 python -m venv .venv
 source .venv/bin/activate  # Trên Windows: .venv\Scripts\activate
