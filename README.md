@@ -27,9 +27,9 @@ Dự án này triển khai kiến trúc Sequence-to-Sequence (Seq2Seq Transforme
 
 | Profile | Phần cứng phù hợp | ASR Engine (`faster-whisper`) | Core `VieCor-ASR` |
 | :--- | :--- | :--- | :--- |
-| **`mini`** | CPU / Laptop không GPU (RAM 8GB+) | `whisper-small` (`int8`) | `VieCor-ASR-INT8` (ONNX / CTranslate2) |
-| **`turbo`** *(Khuyên dùng)* | GPU phổ thông 4–8GB VRAM | `whisper-large-v3-turbo` (`int8_float16`) | `VieCor-ASR-FP16` |
-| **`ultra`** | GPU 12GB+ VRAM / Server | `whisper-large-v3` / `PhoWhisper-large` | `VieCor-ASR-FP16` + Context-aware *(+ Pro LLM tùy chọn)* |
+| **`small`** | CPU / Laptop không GPU (RAM 8GB+) | `whisper-small` (`int8`) | `VieCor-ASR-INT8` (ONNX / CTranslate2) |
+| **`base`** *(Khuyên dùng)* | GPU phổ thông 4–8GB VRAM | `whisper-large-v3-turbo` (`int8_float16`) | `VieCor-ASR-FP16` |
+| **`large`** | GPU 12GB+ VRAM / Server | `whisper-large-v3` / `PhoWhisper-large` | `VieCor-ASR-FP16` + Context-aware *(+ Pro LLM tùy chọn)* |
 
 ## Kiến trúc hệ thống (Pipeline)
 
