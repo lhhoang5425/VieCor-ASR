@@ -164,3 +164,24 @@ python -m pytest tests/
 ## Giấy phép
 
 Dự án phát hành theo giấy phép MIT.
+
+## VisionMate · Chép lời và hiệu chỉnh
+
+Trên nhánh `project/visionmate-ai`, API nhận một tệp âm thanh của một lượt nói.
+Faster-Whisper Small chạy CPU INT8 với VAD, sau đó VieCor-ASR hiệu chỉnh lời chép.
+
+```powershell
+python -m pip install -r requirements.txt -r requirements-asr.txt
+$env:MODEL_NAME_OR_PATH = 'D:\path\to\your-checkpoint'
+python -m uvicorn api.main:app
+```
+
+Gửi một bản thu ngắn qua trường multipart `file` (tối đa 20 MiB).
+
+```powershell
+curl.exe -F "file=@question.wav" http://127.0.0.1:8000/api/v1/transcribe-and-correct
+```
+
+Phản hồi gồm `original`, `corrected`, `transcription_ms` và `correction_ms`.
+VisionMate có thể hiển thị hai bản để người dùng xác nhận. Lượt đầu có thể
+tính cả thời gian nạp Whisper, nên chạy một lượt làm nóng trước khi đo.
