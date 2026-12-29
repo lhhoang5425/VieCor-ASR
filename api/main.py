@@ -6,6 +6,7 @@ tại thư mục `web/` để giảng viên có thể demo trực tiếp trên t
 
 import os
 from pathlib import Path
+from time import perf_counter
 from contextlib import asynccontextmanager
 from typing import List, Optional
 
@@ -16,6 +17,7 @@ from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
+from src.asr.transcription import transcribe_vietnamese
 from src.models.inference import Seq2SeqCorrector
 from src.srt_utils.srt_processor import SRTSubtitleProcessor
 
@@ -75,6 +77,11 @@ class TextCorrectionResponse(BaseModel):
     corrected: str
 
 
+class AudioCorrectionResponse(TextCorrectionResponse):
+    transcription_ms: float
+    correction_ms: float
+
+
 class BatchCorrectionRequest(BaseModel):
     texts: List[str] = Field(..., example=["toi di lam", "hom nay rat vui"])
 
@@ -127,6 +134,42 @@ def correct_single_text(req: TextCorrectionRequest):
         return TextCorrectionResponse(original=req.text, corrected="")
     corrected = app.state.corrector.predict(req.text)
     return TextCorrectionResponse(original=req.text, corrected=corrected)
+
+
+@app.post("/api/v1/transcribe-and-correct", response_model=AudioCorrectionResponse)
+def transcribe_and_correct(file: UploadFile = File(...)):
+    if not file.size:
+        raise HTTPException(status_code=400, detail="Audio file is empty")
+    if file.size > 20 * 1024 * 1024:
+        raise HTTPException(status_code=413, detail="Audio file exceeds 20 MiB")
+
+    corrector = getattr(app.state, "corrector", None)
+    if corrector is None or corrector.model is None or corrector.tokenizer is None:
+        raise HTTPException(status_code=503, detail="VieCor-ASR checkpoint unavailable")
+
+    try:
+        from av.error import FFmpegError
+    except ImportError as exc:
+        raise HTTPException(status_code=503, detail="Install requirements-asr.txt") from exc
+
+    started = perf_counter()
+    try:
+        original = transcribe_vietnamese(file.file)
+    except ImportError as exc:
+        raise HTTPException(status_code=503, detail="Install requirements-asr.txt") from exc
+    except (FFmpegError, ValueError) as exc:
+        raise HTTPException(status_code=422, detail="Could not decode audio") from exc
+    transcribed = perf_counter()
+    if not original:
+        raise HTTPException(status_code=422, detail="No speech detected")
+
+    corrected = corrector.predict(original)
+    return AudioCorrectionResponse(
+        original=original,
+        corrected=corrected,
+        transcription_ms=(transcribed - started) * 1000,
+        correction_ms=(perf_counter() - transcribed) * 1000,
+    )
 
 
 @app.post("/api/v1/correct-batch", response_model=BatchCorrectionResponse)
