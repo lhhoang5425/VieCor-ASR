@@ -36,6 +36,13 @@ Tài liệu này là kim chỉ nam cho mọi AI Agent / LLM khi làm việc vớ
 
 ## 3. Lộ trình Phát triển Đã Chốt
 
+### Quy ước phase cập nhật
+
+- Phase 1 tương ứng GD1, chuẩn hóa câu đơn và cải thiện khôi phục dấu, viết hoa, dấu câu, chính tả. Làm trên main, kiểm tra control và bản test thực tế trước khi kết luận chất lượng.
+- Phase 2 tương ứng GD2, dữ liệu ASR thật, context SRT và Audio-to-SRT. Nhánh development/phase2-real-asr dành cho phát triển tiếp.
+- Phase 3 là VisionMate kết hợp giọng nói và thị giác máy tính. Làm tại worktree VisionMateAI trên nhánh project/visionmate-ai. Hai phase nội bộ trong tài liệu VisionMate là các mốc con của Phase 3.
+- Giữ đường dẫn gd1_basic/gd2_real_asr hiện có để các benchmark cũ tái lập được. Checkpoint phải được ghi rõ tên và tác vụ khi đo hoặc demo.
+
 ### Giai đoạn 1 (GD1 — Đã hoàn thiện nền tảng)
 - Huấn luyện và tinh chỉnh Seq2Seq (`BARTpho`) trên câu đơn (bộ dữ liệu 100k câu chuẩn hóa, 0% data leakage, có 10% mẫu sạch đối chứng).
 - Đánh giá trên bộ Gold Test đa chiều (857 mẫu) và hoàn thiện FastAPI + SRT pipeline cơ bản.
@@ -70,4 +77,5 @@ Khi chỉnh sửa code, dữ liệu hoặc đề xuất giải pháp, **BẮT BU
 - `bmd1905/vietnamese-correction`: Model nền BARTpho-syllable cho sửa lỗi tiếng Việt.
 - `nrl-ai/nom-vn`: Tham khảo thiết kế benchmark đánh giá OOD (Out-of-Distribution).
 - `VinAIResearch/BARTpho` & `vietai/ViT5`: Nền tảng Seq2Seq tiếng Việt.
+- `bkai-research/bkai-gipformer-rs` (`bkai-foundation-models/bkai-gipformer-rs`): ASR tiếng Việt siêu nhẹ (~68M, Zipformer + Rust/ONNX) — tham khảo làm tùy chọn STT siêu nhanh trên CPU cho gói `small` (lưu ý license phi thương mại `CC BY-NC 4.0`) và tư duy tối ưu inference bằng ONNX/Rust.
 - `Hyporadise` / `teamtee/LLM-ASR-Error-Correction`: Tham khảo hướng N-best hypotheses & LLM ASR Post-Correction (cho nhánh nghiên cứu/so sánh).
