@@ -79,3 +79,13 @@ Khi chỉnh sửa code, dữ liệu hoặc đề xuất giải pháp, **BẮT BU
 - `VinAIResearch/BARTpho` & `vietai/ViT5`: Nền tảng Seq2Seq tiếng Việt.
 - `bkai-research/bkai-gipformer-rs` (`bkai-foundation-models/bkai-gipformer-rs`): ASR tiếng Việt siêu nhẹ (~68M, Zipformer + Rust/ONNX) — tham khảo làm tùy chọn STT siêu nhanh trên CPU cho gói `small` (lưu ý license phi thương mại `CC BY-NC 4.0`) và tư duy tối ưu inference bằng ONNX/Rust.
 - `Hyporadise` / `teamtee/LLM-ASR-Error-Correction`: Tham khảo hướng N-best hypotheses & LLM ASR Post-Correction (cho nhánh nghiên cứu/so sánh).
+
+## 6. Tiến độ chung và bàn giao giữa các Agent
+
+- Trước khi làm việc, đọc STATUS.md, kế hoạch local_docs/KE_HOACH_MAIN_VIECOR_ASR.md và bằng chứng được dẫn tới. Kiểm tra branch/worktree và git status thực tế.
+- Sau mỗi đợt hoàn thành, khi bị chặn hoặc trước khi bàn giao, cập nhật STATUS với thời điểm, phase/branch, việc đã làm, việc còn dở, kết quả kiểm chứng, bước tiếp theo và đường dẫn run/log. Phân biệt kết quả lịch sử, kết quả mới và phần chưa xác minh.
+- Giữ STATUS ngắn khoảng 20–30 dòng; lưu chi tiết trong nhật ký theo phase. Đọc lại file trước khi ghi để giữ cập nhật của Agent khác; không xóa tiến độ ngoài nhiệm vụ.
+- Nếu thiếu STATUS hoặc bằng chứng, tìm vị trí thực tế và ghi rõ phần thiếu; không suy đoán kết quả. Cập nhật liên kết khi di chuyển tài liệu.
+- STATUS.md nằm ở root cạnh AGENTS.md, dùng chung cho cả ba phase và có thể theo dõi bằng Git; chỉ ghi tiến độ tóm tắt không chứa thông tin nhạy cảm. Báo cáo và bằng chứng nội bộ vẫn ở local_docs, không đưa lên Git. Agent cùng workspace cần đọc lại file; khác máy/worktree cần đồng bộ tài liệu local riêng theo chỉ dẫn người dùng.
+- STATUS không thay thế AGENTS.md hoặc chỉ dẫn mới nhất của người dùng. Không tự commit/push hoặc đồng bộ ra dịch vụ ngoài chỉ vì cập nhật trạng thái.
+- Lưu Markdown bằng UTF-8 và đọc lại sau khi ghi để kiểm tra tiếng Việt; tránh pipeline shell làm mất dấu thành ký tự hỏi.
